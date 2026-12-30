@@ -1,0 +1,6 @@
+{
+  "appId": "com.bezerra98.meuponto",
+  "appName": "Meu Ponto",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
