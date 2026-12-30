@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Ponto — Controle Pessoal de Presença</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body.mp-theme {
+      --background: #FAF6F1;
+      --content: #F6EFE6;
+      --card: #FFFDF9;
+      --card-border: #E5D9CC;
+      --border: #E5D9CC;
+      --foreground: #3A2720;
+      --muted-foreground: #846E61;
+      --placeholder: #A18B7E;
+      --primary: #B85D43;
+      --primary-foreground: #FFFBF7;
+      --secondary: #EFE6DB;
+      --secondary-foreground: #47322A;
+      --accent: #C77459;
+      --link: #A44E36;
+      --success: #4F6B4E;
+      --warning: #9C6C30;
+      --error: #9B3E36;
+      --espresso: #432C24;
+      --espresso-text: #FAF5EF;
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, #F2E7DA 0%, #FAF6F1 48%, #F6EFE6 100%) !important;
+      color: var(--foreground) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .font-editorial {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+    #app h1, #app h2, #app h3, #live-clock, #kpi-present, #kpi-absent, #kpi-justified {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      color: var(--espresso);
+    }
+    #kpi-present { color: var(--success) !important; font-size: 2rem !important; line-height: 1 !important; }
+    #kpi-absent { color: var(--error) !important; font-size: 2rem !important; line-height: 1 !important; }
+    #kpi-justified { color: var(--warning) !important; font-size: 2rem !important; line-height: 1 !important; }
+    #live-clock {
+      font-size: 3.75rem !important;
+      line-height: 1 !important;
+      font-weight: 600 !important;
+      color: var(--espresso);
+    }
+    #greeting-text {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary) !important;
+      font-weight: 600;
+    }
+    #live-seconds {
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .chic-card {
+      background: var(--card) !important;
+      border-color: var(--border) !important;
+      box-shadow: 0 10px 28px rgba(67, 44, 36, 0.06);
+    }
+    .chic-hero {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FBF5ED 100%) !important;
+      border-color: #E2D4C5 !important;
+      box-shadow: 0 12px 32px rgba(67, 44, 36, 0.07);
+      position: relative;
+      overflow: hidden;
+    }
+    .chic-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #D7B49E, transparent);
+    }
+    .chic-nav {
+      background: rgba(239, 230, 219, 0.85) !important;
+      border-color: var(--border) !important;
+      border-radius: 999px !important;
+      padding: 5px !important;
+      box-shadow: 0 2px 10px rgba(67, 44, 36, 0.04);
+    }
+    .tab-btn {
+      border-radius: 999px !important;
+      border: none !important;
+      letter-spacing: 0.02em;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tab-btn[data-active="true"] {
+      background: var(--espresso) !important;
+      color: var(--espresso-text) !important;
+      box-shadow: 0 4px 12px rgba(67, 44, 36, 0.18);
+    }
+    .tab-btn[data-active="false"] {
+      background: transparent;
+      color: var(--muted-foreground);
+    }
+    .tab-btn[data-active="false"]:hover {
+      background: rgba(255, 253, 249, 0.55);
+      color: var(--espresso);
+    }
+    #btn-check-in, #btn-export-xlsx, #btn-save-profile, #btn-save-sheets {
+      background: linear-gradient(145deg, #C2684D 0%, #A95037 100%) !important;
+      color: #FFFBF7 !important;
+      box-shadow: 0 6px 16px rgba(184, 93, 67, 0.22);
+      border: none;
+    }
+    #btn-check-in:hover, #btn-export-xlsx:hover, #btn-save-profile:hover, #btn-save-sheets:hover {
+      background: linear-gradient(145deg, #B45B41 0%, #96442E 100%) !important;
+    }
+    .brand-mark {
+      background: linear-gradient(145deg, #C46B50 0%, #A95037 100%) !important;
+      box-shadow: 0 6px 16px rgba(184, 93, 67, 0.24);
+    }
+    .press-btn {
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .press-btn:active {
+      transform: scale(0.985);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(184, 93, 67, 0.15);
+    }
+    .modal-backdrop {
+      background: rgba(58, 39, 32, 0.42);
+      backdrop-filter: blur(4px);
+    }
+    .badge-ok {
+      background: #ECF1E9;
+      color: #4F6B4E;
+      border: 1px solid #C4D2BE;
+    }
+    .badge-err {
+      background: #F7E8E5;
+      color: #9B3E36;
+      border: 1px solid #E2BEB8;
+    }
+    .badge-warn {
+      background: #F7EFE2;
+      color: #9C6C30;
+      border: 1px solid #E1CDA9;
+    }
+    .badge-muted {
+      background: #EFE6DB;
+      color: #7D685C;
+      border: 1px solid #DFD2C4;
+    }
+    .cal-day-ok {
+      background: #ECF1E9;
+      border-color: #C4D2BE;
+      color: #3E563D;
+    }
+    .cal-day-err {
+      background: #F7E8E5;
+      border-color: #E2BEB8;
+      color: #8E3730;
+    }
+    .cal-day-warn {
+      background: #F7EFE2;
+      border-color: #E1CDA9;
+      color: #8C6028;
+    }
+    .toast-enter {
+      background: var(--espresso) !important;
+      color: var(--espresso-text) !important;
+      border-color: rgba(255, 253, 249, 0.14) !important;
+      border-radius: 999px !important;
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: #fff !important; color: #3A2720 !important; }
+      .no-print { display: none !important; }
+      #print-report { display: block !important; }
+    }
+    #print-report { display: none; }
+  </style>
+</head>
+<body class="mp-theme antialiased">
+  <div id="app" class="max-w-3xl mx-auto px-3 sm:px-5 py-5 sm:py-7 space-y-5 no-print">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 px-0.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-3">
+          <div class="brand-mark w-11 h-11 rounded-2xl text-[#FFFBF7] flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-semibold leading-tight truncate">Meu Ponto</h1>
+            <p id="header-date" class="text-xs text-[var(--muted-foreground)] truncate">Carregando data…</p>
+          </div>
+        </div>
+      </div>
+      <div id="sync-status-chip" class="text-xs px-3 py-1 rounded-full badge-muted whitespace-nowrap shrink-0 font-medium">
+        Salvo no aparelho
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="Navegação principal" class="chic-nav border flex gap-1 overflow-x-auto whitespace-nowrap">
+      <button type="button" class="tab-btn flex-1 min-w-[82px] px-3 py-2 text-xs font-semibold cursor-pointer" data-tab="registrar" data-active="true">Registrar</button>
+      <button type="button" class="tab-btn flex-1 min-w-[86px] px-3 py-2 text-xs font-semibold cursor-pointer" data-tab="calendario" data-active="false">Calendário</button>
+      <button type="button" class="tab-btn flex-1 min-w-[116px] px-3 py-2 text-xs font-semibold cursor-pointer" data-tab="historico" data-active="false">Histórico e Exportar</button>
+      <button type="button" class="tab-btn flex-1 min-w-[96px] px-3 py-2 text-xs font-semibold cursor-pointer" data-tab="config" data-active="false">Configurações</button>
+    </nav>
+
+    <!-- Banner for Empty First Load -->
+    <div id="empty-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-xs text-[var(--muted-foreground)] min-w-0">
+        Ainda não há registros salvos. Você pode registrar seu primeiro dia agora ou preencher um mês de exemplo para testar o calendário e o Excel.
+      </p>
+      <button type="button" id="btn-load-demo" class="press-btn text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer shrink-0">
+        Testar com exemplo
+      </button>
+    </div>
+
+    <!-- TAB: REGISTRAR -->
+    <section id="tab-registrar" class="space-y-4">
+      <!-- Clock + Today Card -->
+      <div class="chic-hero bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 text-center space-y-5">
+        <div>
+          <p id="greeting-text" class="text-xs text-[var(--muted-foreground)] mb-1">Olá! Pronto para registrar hoje?</p>
+          <div id="live-clock" class="text-4xl sm:text-5xl font-semibold tabular-nums tracking-tight">--:--</div>
+          <p id="live-seconds" class="text-xs text-[var(--muted-foreground)] mt-0.5 tabular-nums">Atualizado agora</p>
+        </div>
+
+        <!-- Today status pill -->
+        <div id="today-status-box" class="max-w-md mx-auto rounded-xl p-3 border border-[var(--border)] bg-[var(--content)] text-left space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Status de hoje</span>
+            <span id="today-badge" class="text-xs font-medium px-2 py-0.5 rounded-full badge-muted">Sem registro</span>
+          </div>
+          <p id="today-detail" class="text-xs text-[var(--foreground)]">Toque no botão abaixo ao chegar no trabalho para salvar o horário e o local.</p>
+          <p id="today-location-row" class="hidden text-xs text-[var(--muted-foreground)] flex items-center gap-1.5 pt-0.5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="today-location-text" class="break-words"></span>
+          </p>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="max-w-md mx-auto space-y-2.5">
+          <button type="button" id="btn-check-in" class="press-btn w-full py-3.5 px-4 rounded-xl font-semibold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center gap-2 cursor-pointer hover:opacity-95">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="btn-check-in-label">Registrar presença com GPS</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-check-out" class="press-btn py-2.5 px-3 rounded-xl text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Registrar saída
+            </button>
+            <button type="button" id="btn-mark-absence" class="press-btn py-2.5 px-3 rounded-xl text-xs font-medium bg-[var(--card)] text-[var(--error)] border border-[var(--border)] flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              Registrar falta
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+          O GPS é convertido automaticamente para o <strong>nome do local / endereço</strong>. Números de latitude e longitude não são exibidos.
+        </p>
+      </div>
+
+      <!-- Monthly KPI Summary -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 text-center">
+          <div id="kpi-present" class="text-2xl font-semibold tabular-nums text-[var(--success)]">0</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Presenças</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 text-center">
+          <div id="kpi-absent" class="text-2xl font-semibold tabular-nums text-[var(--error)]">0</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Faltas</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 text-center">
+          <div id="kpi-justified" class="text-2xl font-semibold tabular-nums text-[var(--warning)]">0</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Folga / Atest.</div>
+        </div>
+      </div>
+
+      <!-- Recent 3 days -->
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Últimos registros</h2>
+          <button type="button" id="btn-go-history" class="text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">Ver tudo e exportar</button>
+        </div>
+        <div id="recent-list" class="divide-y divide-[var(--border)]"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CALENDÁRIO -->
+    <section id="tab-calendario" class="hidden space-y-4">
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="cal-prev" class="press-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer" aria-label="Mês anterior">← Anterior</button>
+          <h2 id="cal-month-title" class="text-sm sm:text-base font-semibold capitalize">Dezembro 2026</h2>
+          <button type="button" id="cal-next" class="press-btn px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer" aria-label="Próximo mês">Próximo →</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-[var(--muted-foreground)]">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm cal-day-ok border inline-block"></span>Foi trabalhar</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm cal-day-err border inline-block"></span>Faltou</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm cal-day-warn border inline-block"></span>Folga / Atestado</span>
+          <span class="inline-flex items-center gap-1.5">Toque em qualquer dia para ver ou editar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: HISTÓRICO E EXPORTAR -->
+    <section id="tab-historico" class="hidden space-y-4">
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="hist-prev" class="press-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer">←</button>
+            <h2 id="hist-month-title" class="text-sm sm:text-base font-semibold capitalize min-w-[140px] text-center">Dezembro 2026</h2>
+            <button type="button" id="hist-next" class="press-btn px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer">→</button>
+          </div>
+          <div class="flex gap-1 bg-[var(--content)] p-1 rounded-lg border border-[var(--border)]">
+            <button type="button" class="filter-btn text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer bg-[var(--card)] text-[var(--foreground)]" data-filter="todos">Todos</button>
+            <button type="button" class="filter-btn text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)]" data-filter="presente">Presenças</button>
+            <button type="button" class="filter-btn text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)]" data-filter="ausencia">Faltas/Folgas</button>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" id="btn-export-xlsx" class="press-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center gap-2 cursor-pointer hover:opacity-95">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar Excel (.xlsx)
+          </button>
+          <button type="button" id="btn-export-pdf" class="press-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] flex items-center justify-center gap-2 cursor-pointer hover:opacity-90">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            PDF / Imprimir
+          </button>
+          <button type="button" id="btn-share-whatsapp" class="press-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-[var(--card)] text-[var(--success)] border border-[var(--border)] flex items-center justify-center gap-2 cursor-pointer hover:opacity-90">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Enviar no WhatsApp
+          </button>
+        </div>
+
+        <p id="hist-summary-line" class="text-xs text-[var(--muted-foreground)]"></p>
+
+        <!-- Responsive list / table -->
+        <div id="hist-list-container" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CONFIGURAÇÕES -->
+    <section id="tab-config" class="hidden space-y-4">
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <h2 class="text-sm font-semibold">Perfil e local de trabalho</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Nome (aparece no relatório)</span>
+            <input id="cfg-name" type="text" placeholder="Ex.: Ana" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs text-[var(--muted-foreground)]">Nome do trabalho</span>
+            <input id="cfg-work-label" type="text" placeholder="Ex.: Escritório, Loja, Clínica" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+          </label>
+        </div>
+        <div class="space-y-1.5">
+          <span class="text-xs text-[var(--muted-foreground)] block">Endereço do trabalho (usado para reconhecer quando ela chega)</span>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="cfg-work-address" type="text" placeholder="Ex.: Rua das Flores, 120 — Centro, São Paulo - SP" class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            <button type="button" id="btn-capture-work-gps" class="press-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer whitespace-nowrap">
+              Usar local atual
+            </button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Mesmo ao usar o GPS, o app salva e mostra apenas o endereço legível.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-xs text-[var(--muted-foreground)] block">Dias normais de trabalho</span>
+          <div id="cfg-workdays" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" id="btn-save-profile" class="press-btn px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+            Salvar configurações
+          </button>
+        </div>
+      </div>
+
+      <!-- Google Sheets Sync -->
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Sincronizar com Google Sheets (opcional)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Envie cada batida direto para uma planilha gratuita do Google Drive.</p>
+          </div>
+          <span id="sheets-badge" class="text-xs px-2 py-0.5 rounded-full badge-muted whitespace-nowrap">Desativado</span>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs text-[var(--muted-foreground)]">URL do Web App (Google Apps Script)</span>
+          <input id="cfg-sheets-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)] font-mono" />
+        </label>
+
+        <label class="flex items-center gap-2 text-xs cursor-pointer">
+          <input id="cfg-sheets-auto" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Enviar automaticamente sempre que registrar presença ou falta</span>
+        </label>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-save-sheets" class="press-btn px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar URL</button>
+          <button type="button" id="btn-sync-month" class="press-btn px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">Sincronizar mês agora</button>
+          <button type="button" id="btn-copy-gas" class="press-btn px-3 py-2 rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">Copiar código da planilha</button>
+        </div>
+
+        <details class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2.5">
+          <summary class="cursor-pointer font-medium text-[var(--foreground)]">Como conectar ao Google Sheets em 2 minutos</summary>
+          <ol class="list-decimal pl-5 mt-2 space-y-1">
+            <li>Crie uma planilha nova no Google Sheets.</li>
+            <li>No menu, abra <strong>Extensões → Apps Script</strong>.</li>
+            <li>Clique em <strong>Copiar código da planilha</strong> acima, cole lá e salve.</li>
+            <li>Clique em <strong>Implantar → Nova implantação → App da Web</strong>.</li>
+            <li>Em "Quem pode acessar", escolha <strong>Qualquer pessoa</strong> e implante.</li>
+            <li>Copie a URL gerada e cole no campo acima.</li>
+          </ol>
+        </details>
+      </div>
+
+      <!-- Backup & Cleanup -->
+      <div class="chic-card bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm font-semibold">Backup e limpeza</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Depois de exportar seu mês para Excel ou PDF, você pode limpar meses antigos para manter o app leve.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-backup-json" class="press-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer">Exportar backup (.json)</button>
+          <label class="press-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-medium cursor-pointer">
+            Restaurar backup
+            <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="btn-prune-old" class="press-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--warning)] text-xs font-medium cursor-pointer">Limpar meses anteriores</button>
+          <button type="button" id="btn-clear-all" class="press-btn px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--error)] text-xs font-medium cursor-pointer">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Absence / Edit Day / Manual Location -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4 no-print">
+    <div class="bg-[var(--card)] border border-[var(--border)] w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modal-title" class="text-base font-semibold">Registrar dia</h3>
+        <button type="button" id="modal-close" class="px-2 py-1 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] cursor-pointer text-sm" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 space-y-2 pointer-events-none no-print px-3 w-full max-w-sm"></div>
+
+  <!-- Dedicated Print / PDF Report -->
+  <div id="print-report" class="p-6 max-w-4xl mx-auto"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'meu_ponto_v1_records';
+      const SETTINGS_KEY = 'meu_ponto_v1_settings';
+      const WORK_REF_KEY = 'meu_ponto_v1_work_ref';
+
+      const MONTHS_PT = [
+        'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+        'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'
+      ];
+      const WEEKDAYS_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+      const STATUS_META = {
+        presente: { label: 'Foi trabalhar', badgeClass: 'badge-ok', calClass: 'cal-day-ok' },
+        falta: { label: 'Falta', badgeClass: 'badge-err', calClass: 'cal-day-err' },
+        atestado: { label: 'Atestado', badgeClass: 'badge-warn', calClass: 'cal-day-warn' },
+        folga: { label: 'Folga', badgeClass: 'badge-warn', calClass: 'cal-day-warn' }
+      };
+
+      const APPS_SCRIPT_CODE = `// Cole este código em Extensões > Apps Script no seu Google Sheets
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = payload.sheetName || 'Registros';
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      sheet.appendRow(['ID', 'Data', 'Dia da Semana', 'Status', 'Entrada', 'Saída', 'Local', 'Origem', 'Observação']);
+      sheet.getRange(1, 1, 1, 9).setFontWeight('bold');
+    }
+
+    var records = Array.isArray(payload.records) ? payload.records : [payload.record];
+    var data = sheet.getDataRange().getValues();
+    var rowById = {};
+    for (var i = 1; i < data.length; i++) {
+      rowById[String(data[i][0])] = i + 1;
+    }
+
+    records.forEach(function (r) {
+      if (!r || !r.date) return;
+      var row = [
+        r.date,
+        r.dateBR || r.date,
+        r.weekday || '',
+        r.statusLabel || r.status,
+        r.checkIn || '',
+        r.checkOut || '',
+        r.location || '',
+        r.source || '',
+        r.note || ''
+      ];
+      if (rowById[r.date]) {
+        sheet.getRange(rowById[r.date], 1, 1, 9).setValues([row]);
+      } else {
+        sheet.appendRow(row);
+      }
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, count: records.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+      // State
+      let records = loadJSON(STORAGE_KEY, {});
+      let settings = Object.assign({
+        name: '',
+        workLabel: 'Trabalho',
+        workAddress: '',
+        workDays: [1, 2, 3, 4, 5],
+        sheetsUrl: '',
+        sheetsAuto: false
+      }, loadJSON(SETTINGS_KEY, {}));
+      let workRef = loadJSON(WORK_REF_KEY, null); // Stored silently in memory/localStorage only for proximity matching; NEVER displayed.
+
+      const nowInit = new Date();
+      let calYear = nowInit.getFullYear();
+      let calMonth = nowInit.getMonth();
+      let histYear = nowInit.getFullYear();
+      let histMonth = nowInit.getMonth();
+      let histFilter = 'todos';
+      let activeTab = 'registrar';
+
+      // Helpers
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function saveRecords() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch {}
+      }
+      function saveSettings() {
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+      }
+      function saveWorkRef() {
+        try {
+          if (workRef) localStorage.setItem(WORK_REF_KEY, JSON.stringify(workRef));
+        } catch {}
+      }
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function dateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+      function parseDateKey(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function formatDateBR(str) {
+        const [y, m, d] = str.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      function formatTimeNow() {
+        const d = new Date();
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      function monthTitle(y, m) {
+        return `${MONTHS_PT[m]} de ${y}`;
+      }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+      function showToast(msg, type = 'ok') {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const colorCls = type === 'err' ? 'badge-err' : type === 'warn' ? 'badge-warn' : 'badge-ok';
+        el.className = `toast-enter pointer-events-auto rounded-xl px-3.5 py-2.5 text-xs font-medium bg-[var(--card)] border border-[var(--border)] shadow-lg flex items-center gap-2`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background: var(${type === 'err' ? '--error' : type === 'warn' ? '--warning' : '--success'})"></span><span class="min-w-0">${escapeHtml(msg)}</span>`;
+        el.dataset.tone = colorCls;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      // Silent Haversine distance (meters) — never outputs coordinates
+      function distanceMeters(a, b) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(b.lat - a.lat);
+        const dLon = toRad(b.lon - a.lon);
+        const s = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+      }
+
+      function formatNominatimAddress(data) {
+        if (!data || typeof data !== 'object') return '';
+        const a = data.address || {};
+        const road = a.road || a.pedestrian || a.residential || a.footway || '';
+        const num = a.house_number || '';
+        const placeName = data.name && data.name !== road ? data.name : (a.amenity || a.building || a.office || a.shop || '');
+        const hood = a.suburb || a.neighbourhood || a.quarter || a.city_district || '';
+        const city = a.city || a.town || a.village || a.municipality || '';
+        const stateCode = a['ISO3166-2-lvl4'] ? String(a['ISO3166-2-lvl4']).split('-').pop() : (a.state || '');
+
+        const streetPart = [road, num].filter(Boolean).join(', ');
+        const mainParts = [];
+        if (placeName && (!streetPart || placeName.toLowerCase() !== streetPart.toLowerCase())) {
+          mainParts.push(placeName);
+        }
+        if (streetPart) mainParts.push(streetPart);
+
+        const areaParts = [];
+        if (hood) areaParts.push(hood);
+        if (city && stateCode) areaParts.push(`${city} - ${stateCode}`);
+        else if (city) areaParts.push(city);
+
+        const combined = [mainParts.join(' — '), areaParts.join(', ')].filter(Boolean).join(' • ');
+        if (combined) return combined;
+        return (data.display_name || '').split(',').slice(0, 4).join(',').trim();
+      }
+
+      // Capture GPS silently and return ONLY human-readable location
+      async function getReadableLocation() {
+        if (!('geolocation' in navigator)) {
+          throw new Error('NO_GPS');
+        }
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 12000,
+            maximumAge: 30000
+          });
+        });
+
+        const point = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        const nearWork = workRef && distanceMeters(point, workRef) <= 250;
+
+        let readable = '';
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(point.lat)}&lon=${encodeURIComponent(point.lon)}&zoom=18&addressdetails=1&accept-language=pt-BR`;
+          const res = await fetch(url, { headers: { Accept: 'application/json' } });
+          if (res.ok) {
+            const json = await res.json();
+            readable = formatNominatimAddress(json);
+          }
+        } catch {
+          // Offline or blocked by preview sandbox
+        }
+
+        if (nearWork) {
+          const label = (settings.workLabel || 'Trabalho').trim();
+          const addr = readable || settings.workAddress || '';
+          return {
+            location: addr ? `${label} — ${addr}` : label,
+            source: 'GPS',
+            rawRef: point
+          };
+        }
+
+        if (readable) {
+          return { location: readable, source: 'GPS', rawRef: point };
+        }
+
+        // Fallback when GPS worked but reverse geocoding service was unreachable
+        return {
+          location: settings.workAddress
+            ? `${settings.workLabel || 'Trabalho'} (local confirmado por GPS)`
+            : 'Local confirmado por GPS (sem endereço disponível offline)',
+          source: 'GPS',
+          needsAddressLabel: true,
+          rawRef: point
+        };
+      }
+
+      function mapsSearchUrl(locationText) {
+        if (!locationText) return '';
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationText)}`;
+      }
+
+      // Google Sheets Sync
+      function buildSheetRecord(r) {
+        const d = parseDateKey(r.date);
+        return {
+          date: r.date,
+          dateBR: formatDateBR(r.date),
+          weekday: WEEKDAYS_FULL[d.getDay()],
+          status: r.status,
+          statusLabel: (STATUS_META[r.status] || {}).label || r.status,
+          checkIn: r.checkIn || '',
+          checkOut: r.checkOut || '',
+          location: r.location || '',
+          source: r.source || '',
+          note: r.note || ''
+        };
+      }
+
+      async function syncToSheets(recordList, silent = false) {
+        const url = (settings.sheetsUrl || '').trim();
+        if (!url) {
+          if (!silent) showToast('Configure a URL do Google Sheets primeiro.', 'warn');
+          return false;
+        }
+        try {
+          const body = JSON.stringify({
+            sheetName: 'Registros',
+            records: recordList.map(buildSheetRecord)
+          });
+          // text/plain avoids CORS preflight issues with Google Apps Script
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body
+          });
+          if (!silent) showToast('Enviado para o Google Sheets!');
+          return true;
+        } catch {
+          if (!silent) showToast('Não foi possível conectar ao Google Sheets agora.', 'err');
+          return false;
+        }
+      }
+
+      // Filtering helpers
+      function getMonthRecords(y, m) {
+        const prefix = `${y}-${pad(m + 1)}-`;
+        return Object.values(records)
+          .filter((r) => r && r.date && r.date.startsWith(prefix))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function computeStats(list) {
+        let present = 0;
+        let absent = 0;
+        let justified = 0;
+        for (const r of list) {
+          if (r.status === 'presente') present++;
+          else if (r.status === 'falta') absent++;
+          else justified++;
+        }
+        return { present, absent, justified };
+      }
+
+      // UI Rendering
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('live-clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        document.getElementById('live-seconds').textContent = `${pad(now.getSeconds())} s • ${WEEKDAYS_FULL[now.getDay()]}`;
+        const dateFmt = `${WEEKDAYS_FULL[now.getDay()]}, ${now.getDate()} de ${MONTHS_PT[now.getMonth()]} de ${now.getFullYear()}`;
+        document.getElementById('header-date').textContent = dateFmt;
+        const name = (settings.name || '').trim();
+        const hr = now.getHours();
+        const hi = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+        document.getElementById('greeting-text').textContent = name ? `${hi}, ${name}! Pronto para registrar hoje?` : `${hi}! Pronto para registrar hoje?`;
+      }
+
+      function renderSyncChip() {
+        const chip = document.getElementById('sync-status-chip');
+        const badge = document.getElementById('sheets-badge');
+        if ((settings.sheetsUrl || '').trim()) {
+          chip.textContent = settings.sheetsAuto ? 'Sheets ativo (auto)' : 'Sheets conectado';
+          chip.className = 'text-xs px-2.5 py-1 rounded-full badge-ok whitespace-nowrap shrink-0';
+          badge.textContent = 'Configurado';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full badge-ok whitespace-nowrap';
+        } else {
+          chip.textContent = 'Salvo no aparelho';
+          chip.className = 'text-xs px-2.5 py-1 rounded-full badge-muted whitespace-nowrap shrink-0';
+          badge.textContent = 'Desativado';
+          badge.className = 'text-xs px-2 py-0.5 rounded-full badge-muted whitespace-nowrap';
+        }
+      }
+
+      function renderEmptyBanner() {
+        const hasAny = Object.keys(records).length > 0;
+        document.getElementById('empty-banner').classList.toggle('hidden', hasAny);
+      }
+
+      function renderRegistrar() {
+        const today = dateKey(new Date());
+        const rec = records[today];
+        const badge = document.getElementById('today-badge');
+        const detail = document.getElementById('today-detail');
+        const locRow = document.getElementById('today-location-row');
+        const locTxt = document.getElementById('today-location-text');
+        const btnInLabel = document.getElementById('btn-check-in-label');
+        const btnOut = document.getElementById('btn-check-out');
+
+        if (!rec) {
+          badge.textContent = 'Sem registro';
+          badge.className = 'text-xs font-medium px-2 py-0.5 rounded-full badge-muted';
+          detail.textContent = 'Toque no botão abaixo ao chegar no trabalho para salvar o horário e o local.';
+          locRow.classList.add('hidden');
+          btnInLabel.textContent = 'Registrar presença com GPS';
+          btnOut.disabled = true;
+        } else if (rec.status === 'presente') {
+          badge.textContent = rec.checkOut ? 'Dia completo' : 'Presente hoje';
+          badge.className = 'text-xs font-medium px-2 py-0.5 rounded-full badge-ok';
+          detail.textContent = rec.checkOut
+            ? `Entrada às ${rec.checkIn} • Saída às ${rec.checkOut}`
+            : `Presença registrada às ${rec.checkIn || '--:--'}${rec.source ? ` (${rec.source})` : ''}`;
+          if (rec.location) {
+            locTxt.textContent = rec.location;
+            locRow.classList.remove('hidden');
+          } else {
+            locRow.classList.add('hidden');
+          }
+          btnInLabel.textContent = 'Atualizar local de entrada';
+          btnOut.disabled = false;
+        } else {
+          const meta = STATUS_META[rec.status] || STATUS_META.falta;
+          badge.textContent = meta.label;
+          badge.className = `text-xs font-medium px-2 py-0.5 rounded-full ${meta.badgeClass}`;
+          detail.textContent = rec.note ? `Motivo: ${rec.note}` : 'Marcado como ausência hoje.';
+          locRow.classList.add('hidden');
+          btnInLabel.textContent = 'Trocar para presença com GPS';
+          btnOut.disabled = true;
+        }
+
+        const now = new Date();
+        const stats = computeStats(getMonthRecords(now.getFullYear(), now.getMonth()));
+        document.getElementById('kpi-present').textContent = stats.present;
+        document.getElementById('kpi-absent').textContent = stats.absent;
+        document.getElementById('kpi-justified').textContent = stats.justified;
+
+        // Recent list (latest 4)
+        const recent = Object.values(records).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+        const recentBox = document.getElementById('recent-list');
+        if (!recent.length) {
+          recentBox.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-3 text-center">Nenhum registro salvo ainda.</p>`;
+        } else {
+          recentBox.innerHTML = recent.map((r) => {
+            const meta = STATUS_META[r.status] || STATUS_META.presente;
+            const d = parseDateKey(r.date);
+            return `
+              <button type="button" class="w-full py-2.5 flex items-start justify-between gap-3 text-left hover:opacity-85 cursor-pointer" data-edit-date="${escapeHtml(r.date)}">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-semibold tabular-nums">${formatDateBR(r.date)}</span>
+                    <span class="text-xs text-[var(--muted-foreground)]">${WEEKDAYS_SHORT[d.getDay()]}</span>
+                    ${r.checkIn ? `<span class="text-xs text-[var(--muted-foreground)] tabular-nums">• ${escapeHtml(r.checkIn)}${r.checkOut ? `–${escapeHtml(r.checkOut)}` : ''}</span>` : ''}
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] break-words">
+                    ${r.status === 'presente' ? escapeHtml(r.location || 'Local não informado') : escapeHtml(r.note || 'Sem observação')}
+                  </p>
+                </div>
+                <span class="text-xs px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${meta.badgeClass}">${meta.label}</span>
+              </button>
+            `;
+          }).join('');
+          recentBox.querySelectorAll('[data-edit-date]').forEach((btn) => {
+            btn.addEventListener('click', () => openDayModal(btn.dataset.editDate));
+          });
+        }
+      }
+
+      function renderCalendar() {
+        document.getElementById('cal-month-title').textContent = monthTitle(calYear, calMonth);
+        const grid = document.getElementById('cal-grid');
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayStr = dateKey(new Date());
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += `<div class="h-12 sm:h-14"></div>`;
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dk = `${calYear}-${pad(calMonth + 1)}-${pad(day)}`;
+          const rec = records[dk];
+          const dow = new Date(calYear, calMonth, day).getDay();
+          const isWorkDay = (settings.workDays || [1, 2, 3, 4, 5]).includes(dow);
+          const isToday = dk === todayStr;
+
+          let cls = 'bg-[var(--content)] border-[var(--border)] text-[var(--foreground)]';
+          let dot = '';
+          if (rec) {
+            const meta = STATUS_META[rec.status] || STATUS_META.presente;
+            cls = meta.calClass;
+            dot = rec.status === 'presente' ? '✓' : rec.status === 'falta' ? '✕' : '•';
+          } else if (!isWorkDay) {
+            cls = 'bg-transparent border-[var(--border)] text-[var(--muted-foreground)] opacity-60';
+          }
+
+          const ring = isToday ? 'ring-2 ring-[var(--primary)]' : '';
+          html += `
+            <button type="button" data-cal-date="${dk}" class="press-btn h-12 sm:h-14 rounded-xl border ${cls} ${ring} flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+              <span class="text-xs font-semibold tabular-nums">${day}</span>
+              <span class="text-xs leading-none opacity-80">${dot}</span>
+            </button>
+          `;
+        }
+        grid.innerHTML = html;
+        grid.querySelectorAll('[data-cal-date]').forEach((btn) => {
+          btn.addEventListener('click', () => openDayModal(btn.dataset.calDate));
+        });
+      }
+
+      function renderHistory() {
+        document.getElementById('hist-month-title').textContent = monthTitle(histYear, histMonth);
+        const allMonth = getMonthRecords(histYear, histMonth);
+        const stats = computeStats(allMonth);
+        document.getElementById('hist-summary-line').textContent =
+          `${allMonth.length} registro(s) em ${monthTitle(histYear, histMonth)} — ${stats.present} presença(s), ${stats.absent} falta(s), ${stats.justified} folga(s)/atestado(s).`;
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          const active = btn.dataset.filter === histFilter;
+          btn.className = active
+            ? 'filter-btn text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]'
+            : 'filter-btn text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer text-[var(--muted-foreground)] border border-transparent';
+        });
+
+        const filtered = allMonth.filter((r) => {
+          if (histFilter === 'presente') return r.status === 'presente';
+          if (histFilter === 'ausencia') return r.status !== 'presente';
+          return true;
+        });
+
+        const container = document.getElementById('hist-list-container');
+        if (!filtered.length) {
+          container.innerHTML = `
+            <div class="border border-dashed border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">
+              Nenhum registro encontrado para este filtro em ${monthTitle(histYear, histMonth)}.
+            </div>
+          `;
+          return;
+        }
+
+        // Mobile card view + Desktop table view
+        const cardsHtml = filtered.map((r) => {
+          const meta = STATUS_META[r.status] || STATUS_META.presente;
+          const d = parseDateKey(r.date);
+          const mapLink = r.status === 'presente' && r.location ? mapsSearchUrl(r.location) : '';
+          return `
+            <div class="sm:hidden border border-[var(--border)] bg-[var(--content)] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold tabular-nums">${formatDateBR(r.date)} · ${WEEKDAYS_SHORT[d.getDay()]}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
+              </div>
+              ${r.checkIn ? `<p class="text-xs tabular-nums text-[var(--foreground)]">Horário: ${escapeHtml(r.checkIn)}${r.checkOut ? ` às ${escapeHtml(r.checkOut)}` : ''}</p>` : ''}
+              ${r.location ? `<p class="text-xs text-[var(--muted-foreground)] break-words">Local: ${escapeHtml(r.location)}${r.source ? ` (${escapeHtml(r.source)})` : ''}</p>` : ''}
+              ${r.note ? `<p class="text-xs text-[var(--muted-foreground)] break-words">Obs.: ${escapeHtml(r.note)}</p>` : ''}
+              <div class="flex items-center justify-between pt-1">
+                ${mapLink ? `<a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" class="text-xs text-[var(--link)] hover:underline">Ver no mapa</a>` : '<span></span>'}
+                <button type="button" data-edit-date="${r.date}" class="text-xs font-medium text-[var(--foreground)] hover:underline cursor-pointer">Editar</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const rowsHtml = filtered.map((r) => {
+          const meta = STATUS_META[r.status] || STATUS_META.presente;
+          const d = parseDateKey(r.date);
+          const mapLink = r.status === 'presente' && r.location ? mapsSearchUrl(r.location) : '';
+          return `
+            <tr class="border-t border-[var(--border)] hover:bg-[var(--content)]">
+              <td class="py-2.5 px-2.5 text-xs font-medium tabular-nums whitespace-nowrap">${formatDateBR(r.date)}<div class="text-[var(--muted-foreground)] font-normal">${WEEKDAYS_SHORT[d.getDay()]}</div></td>
+              <td class="py-2.5 px-2 text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span></td>
+              <td class="py-2.5 px-2 text-xs tabular-nums whitespace-nowrap">${r.checkIn ? `${escapeHtml(r.checkIn)}${r.checkOut ? `–${escapeHtml(r.checkOut)}` : ''}` : '—'}</td>
+              <td class="py-2.5 px-2 text-xs min-w-[180px] break-words">
+                ${r.location ? `${escapeHtml(r.location)}${r.source ? ` <span class="text-[var(--muted-foreground)]">(${escapeHtml(r.source)})</span>` : ''}` : (r.note ? escapeHtml(r.note) : '—')}
+                ${r.location && r.note ? `<div class="text-[var(--muted-foreground)] mt-0.5">${escapeHtml(r.note)}</div>` : ''}
+                ${mapLink ? `<div class="mt-0.5"><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Ver no mapa</a></div>` : ''}
+              </td>
+              <td class="py-2.5 px-2 text-xs text-right whitespace-nowrap">
+                <button type="button" data-edit-date="${r.date}" class="text-[var(--link)] hover:underline cursor-pointer">Editar</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="space-y-2 sm:hidden">${cardsHtml}</div>
+          <div class="hidden sm:block overflow-x-auto border border-[var(--border)] rounded-xl">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-[var(--content)] text-xs text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="py-2 px-2.5 font-medium">Data</th>
+                  <th class="py-2 px-2 font-medium">Status</th>
+                  <th class="py-2 px-2 font-medium">Horário</th>
+                  <th class="py-2 px-2 font-medium">Local / Observação</th>
+                  <th class="py-2 px-2 font-medium text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-edit-date]').forEach((btn) => {
+          btn.addEventListener('click', () => openDayModal(btn.dataset.editDate));
+        });
+      }
+
+      function renderSettings() {
+        document.getElementById('cfg-name').value = settings.name || '';
+        document.getElementById('cfg-work-label').value = settings.workLabel || 'Trabalho';
+        document.getElementById('cfg-work-address').value = settings.workAddress || '';
+        document.getElementById('cfg-sheets-url').value = settings.sheetsUrl || '';
+        document.getElementById('cfg-sheets-auto').checked = !!settings.sheetsAuto;
+
+        const wdBox = document.getElementById('cfg-workdays');
+        wdBox.innerHTML = WEEKDAYS_SHORT.map((label, idx) => {
+          const active = (settings.workDays || [1, 2, 3, 4, 5]).includes(idx);
+          return `
+            <button type="button" data-wd="${idx}" class="press-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+              active
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'
+            }">${label}</button>
+          `;
+        }).join('');
+        wdBox.querySelectorAll('[data-wd]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.wd);
+            const set = new Set(settings.workDays || [1, 2, 3, 4, 5]);
+            if (set.has(idx)) set.delete(idx);
+            else set.add(idx);
+            settings.workDays = Array.from(set).sort();
+            renderSettings();
+          });
+        });
+      }
+
+      function renderAll() {
+        updateClock();
+        renderSyncChip();
+        renderEmptyBanner();
+        renderRegistrar();
+        renderCalendar();
+        renderHistory();
+      }
+
+      // Tabs
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.dataset.active = String(btn.dataset.tab === tabName);
+        });
+        ['registrar', 'calendario', 'historico', 'config'].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        if (tabName === 'config') renderSettings();
+        if (tabName === 'calendario') renderCalendar();
+        if (tabName === 'historico') renderHistory();
+        if (tabName === 'registrar') renderRegistrar();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-go-history').addEventListener('click', () => switchTab('historico'));
+
+      // Modals
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        document.getElementById('modal-root').classList.remove('hidden');
+      }
+      function closeModal() {
+        document.getElementById('modal-root').classList.add('hidden');
+      }
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      function openManualLocationModal(targetDate, existingCheckIn, message) {
+        const defaultPlace = settings.workAddress
+          ? `${settings.workLabel || 'Trabalho'} — ${settings.workAddress}`
+          : (settings.workLabel || 'Trabalho');
+
+        openModal('Confirmar local de trabalho', `
+          <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(message || 'Não foi possível obter o endereço automático agora. Informe o local manualmente para registrar o dia.')}</p>
+          <div class="space-y-2">
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Local</span>
+              <input id="manual-loc-input" type="text" value="${escapeHtml(defaultPlace)}" placeholder="Ex.: Escritório — Av. Brasil, 500" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Horário de entrada</span>
+              <input id="manual-time-input" type="time" value="${escapeHtml(existingCheckIn || formatTimeNow())}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Observação (opcional)</span>
+              <input id="manual-note-input" type="text" placeholder="Ex.: Esqueci de assinar a folha" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="manual-cancel" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer">Cancelar</button>
+            <button type="button" id="manual-confirm" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar presença</button>
+          </div>
+        `);
+
+        document.getElementById('manual-cancel').addEventListener('click', closeModal);
+        document.getElementById('manual-confirm').addEventListener('click', async () => {
+          const loc = document.getElementById('manual-loc-input').value.trim();
+          const t = document.getElementById('manual-time-input').value || formatTimeNow();
+          const note = document.getElementById('manual-note-input').value.trim();
+          if (!loc) {
+            showToast('Informe o nome do local ou endereço.', 'warn');
+            return;
+          }
+          const prev = records[targetDate] || {};
+          records[targetDate] = {
+            date: targetDate,
+            status: 'presente',
+            checkIn: t,
+            checkOut: prev.checkOut || '',
+            location: loc,
+            source: 'Manual',
+            note
+          };
+          saveRecords();
+          closeModal();
+          renderAll();
+          showToast('Presença registrada!');
+          if (settings.sheetsAuto && settings.sheetsUrl) {
+            syncToSheets([records[targetDate]], true);
+          }
+        });
+      }
+
+      function openAbsenceModal(targetDate) {
+        const dStr = targetDate || dateKey(new Date());
+        const prev = records[dStr] || {};
+        openModal('Registrar falta ou folga', `
+          <div class="space-y-3">
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Data</span>
+              <input id="abs-date" type="date" value="${dStr}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Tipo</span>
+              <select id="abs-status" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]">
+                <option value="falta" ${prev.status === 'falta' ? 'selected' : ''}>Falta</option>
+                <option value="atestado" ${prev.status === 'atestado' ? 'selected' : ''}>Atestado médico</option>
+                <option value="folga" ${prev.status === 'folga' ? 'selected' : ''}>Folga / Dispensada</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Motivo / observação (opcional)</span>
+              <input id="abs-note" type="text" value="${escapeHtml(prev.note || '')}" placeholder="Ex.: Consulta médica, dor de cabeça..." class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="abs-cancel" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer">Cancelar</button>
+            <button type="button" id="abs-save" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar</button>
+          </div>
+        `);
+
+        document.getElementById('abs-cancel').addEventListener('click', closeModal);
+        document.getElementById('abs-save').addEventListener('click', () => {
+          const dt = document.getElementById('abs-date').value;
+          const st = document.getElementById('abs-status').value;
+          const note = document.getElementById('abs-note').value.trim();
+          if (!dt) return;
+          records[dt] = {
+            date: dt,
+            status: st,
+            checkIn: '',
+            checkOut: '',
+            location: '',
+            source: 'Manual',
+            note
+          };
+          saveRecords();
+          closeModal();
+          renderAll();
+          showToast(`${(STATUS_META[st] || {}).label || 'Registro'} salvo para ${formatDateBR(dt)}.`);
+          if (settings.sheetsAuto && settings.sheetsUrl) {
+            syncToSheets([records[dt]], true);
+          }
+        });
+      }
+
+      function openDayModal(dk) {
+        const rec = records[dk];
+        const d = parseDateKey(dk);
+        const title = `${formatDateBR(dk)} · ${WEEKDAYS_FULL[d.getDay()]}`;
+
+        const defaultLoc = rec && rec.location
+          ? rec.location
+          : (settings.workAddress ? `${settings.workLabel || 'Trabalho'} — ${settings.workAddress}` : (settings.workLabel || 'Trabalho'));
+
+        openModal(title, `
+          <div class="space-y-3">
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Status</span>
+              <select id="day-status" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]">
+                <option value="presente" ${!rec || rec.status === 'presente' ? 'selected' : ''}>Foi trabalhar</option>
+                <option value="falta" ${rec && rec.status === 'falta' ? 'selected' : ''}>Falta</option>
+                <option value="atestado" ${rec && rec.status === 'atestado' ? 'selected' : ''}>Atestado médico</option>
+                <option value="folga" ${rec && rec.status === 'folga' ? 'selected' : ''}>Folga / Dispensada</option>
+              </select>
+            </label>
+            <div id="day-work-fields" class="space-y-3 ${rec && rec.status !== 'presente' ? 'hidden' : ''}">
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">Entrada</span>
+                  <input id="day-in" type="time" value="${escapeHtml((rec && rec.checkIn) || '08:00')}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">Saída (opcional)</span>
+                  <input id="day-out" type="time" value="${escapeHtml((rec && rec.checkOut) || '')}" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+                </label>
+              </div>
+              <label class="block space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">Local</span>
+                <input id="day-loc" type="text" value="${escapeHtml(defaultLoc)}" placeholder="Endereço ou nome do local" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+              </label>
+              ${rec && rec.source ? `<p class="text-xs text-[var(--muted-foreground)]">Origem do registro: <strong>${escapeHtml(rec.source)}</strong></p>` : ''}
+            </div>
+            <label class="block space-y-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Observação (opcional)</span>
+              <input id="day-note" type="text" value="${escapeHtml((rec && rec.note) || '')}" placeholder="Ex.: Motivo da falta ou lembrete" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-sm text-[var(--foreground)]" />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2">
+            ${rec ? `<button type="button" id="day-delete" class="px-3 py-2 rounded-lg border border-[var(--border)] text-[var(--error)] text-xs font-medium cursor-pointer">Excluir</button>` : '<span></span>'}
+            <div class="flex gap-2">
+              <button type="button" id="day-cancel" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer">Cancelar</button>
+              <button type="button" id="day-save" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Salvar</button>
+            </div>
+          </div>
+        `);
+
+        const statusSel = document.getElementById('day-status');
+        const workFields = document.getElementById('day-work-fields');
+        statusSel.addEventListener('change', () => {
+          workFields.classList.toggle('hidden', statusSel.value !== 'presente');
+        });
+        document.getElementById('day-cancel').addEventListener('click', closeModal);
+        const delBtn = document.getElementById('day-delete');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            delete records[dk];
+            saveRecords();
+            closeModal();
+            renderAll();
+            showToast(`Registro de ${formatDateBR(dk)} removido.`);
+          });
+        }
+        document.getElementById('day-save').addEventListener('click', () => {
+          const st = statusSel.value;
+          const note = document.getElementById('day-note').value.trim();
+          if (st === 'presente') {
+            const loc = document.getElementById('day-loc').value.trim() || settings.workLabel || 'Trabalho';
+            const source = rec && rec.status === 'presente' && rec.location === loc && rec.source ? rec.source : 'Manual';
+            records[dk] = {
+              date: dk,
+              status: 'presente',
+              checkIn: document.getElementById('day-in').value || '',
+              checkOut: document.getElementById('day-out').value || '',
+              location: loc,
+              source,
+              note
+            };
+          } else {
+            records[dk] = {
+              date: dk,
+              status: st,
+              checkIn: '',
+              checkOut: '',
+              location: '',
+              source: 'Manual',
+              note
+            };
+          }
+          saveRecords();
+          closeModal();
+          renderAll();
+          showToast('Registro salvo!');
+          if (settings.sheetsAuto && settings.sheetsUrl) {
+            syncToSheets([records[dk]], true);
+          }
+        });
+      }
+
+      // Main Actions
+      document.getElementById('btn-check-in').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-check-in');
+        const label = document.getElementById('btn-check-in-label');
+        const today = dateKey(new Date());
+        const prev = records[today] || {};
+        btn.disabled = true;
+        label.textContent = 'Buscando endereço pelo GPS…';
+
+        try {
+          const res = await getReadableLocation();
+          const rec = {
+            date: today,
+            status: 'presente',
+            checkIn: prev.status === 'presente' && prev.checkIn ? prev.checkIn : formatTimeNow(),
+            checkOut: prev.checkOut || '',
+            location: res.location,
+            source: res.source,
+            note: prev.note || ''
+          };
+          records[today] = rec;
+          saveRecords();
+          renderAll();
+          showToast(`Presença registrada: ${res.location}`);
+          if (settings.sheetsAuto && settings.sheetsUrl) {
+            syncToSheets([rec], true);
+          }
+        } catch {
+          openManualLocationModal(
+            today,
+            prev.checkIn || formatTimeNow(),
+            'Não foi possível ler o GPS automaticamente neste navegador (pode ser permissão negada ou bloqueio da pré-visualização). Confirme o local abaixo:'
+          );
+        } finally {
+          btn.disabled = false;
+          renderRegistrar();
+        }
+      });
+
+      document.getElementById('btn-check-out').addEventListener('click', () => {
+        const today = dateKey(new Date());
+        const rec = records[today];
+        if (!rec || rec.status !== 'presente') return;
+        rec.checkOut = formatTimeNow();
+        saveRecords();
+        renderAll();
+        showToast(`Saída registrada às ${rec.checkOut}!`);
+        if (settings.sheetsAuto && settings.sheetsUrl) {
+          syncToSheets([rec], true);
+        }
+      });
+
+      document.getElementById('btn-mark-absence').addEventListener('click', () => openAbsenceModal(dateKey(new Date())));
+
+      // Calendar & History Navigation
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+      document.getElementById('hist-prev').addEventListener('click', () => {
+        histMonth--;
+        if (histMonth < 0) { histMonth = 11; histYear--; }
+        renderHistory();
+      });
+      document.getElementById('hist-next').addEventListener('click', () => {
+        histMonth++;
+        if (histMonth > 11) { histMonth = 0; histYear++; }
+        renderHistory();
+      });
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          histFilter = btn.dataset.filter;
+          renderHistory();
+        });
+      });
+
+      // Settings Handlers
+      document.getElementById('btn-capture-work-gps').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-capture-work-gps');
+        btn.disabled = true;
+        btn.textContent = 'Buscando…';
+        try {
+          const res = await getReadableLocation();
+          document.getElementById('cfg-work-address').value = res.location;
+          if (res.rawRef) {
+            workRef = res.rawRef;
+            saveWorkRef();
+          }
+          showToast('Endereço de trabalho capturado!');
+        } catch {
+          showToast('GPS indisponível aqui. Digite o endereço do trabalho manualmente.', 'warn');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Usar local atual';
+        }
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        settings.name = document.getElementById('cfg-name').value.trim();
+        settings.workLabel = document.getElementById('cfg-work-label').value.trim() || 'Trabalho';
+        settings.workAddress = document.getElementById('cfg-work-address').value.trim();
+        saveSettings();
+        renderAll();
+        showToast('Configurações salvas!');
+      });
+
+      document.getElementById('btn-save-sheets').addEventListener('click', () => {
+        settings.sheetsUrl = document.getElementById('cfg-sheets-url').value.trim();
+        settings.sheetsAuto = document.getElementById('cfg-sheets-auto').checked;
+        saveSettings();
+        renderSyncChip();
+        showToast(settings.sheetsUrl ? 'Google Sheets configurado!' : 'URL removida.');
+      });
+
+      document.getElementById('btn-sync-month').addEventListener('click', async () => {
+        const list = getMonthRecords(histYear, histMonth);
+        if (!list.length) {
+          showToast('Não há registros neste mês para sincronizar.', 'warn');
+          return;
+        }
+        await syncToSheets(list, false);
+      });
+
+      document.getElementById('btn-copy-gas').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+          showToast('Código do Apps Script copiado!');
+        } catch {
+          openModal('Código do Google Apps Script', `
+            <p class="text-xs text-[var(--muted-foreground)]">Copie o código abaixo e cole em <strong>Extensões → Apps Script</strong> no Google Sheets:</p>
+            <textarea readonly class="w-full h-56 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-mono text-[var(--foreground)]">${escapeHtml(APPS_SCRIPT_CODE)}</textarea>
+          `);
+        }
+      });
+
+      // Backup & Cleanup
+      document.getElementById('btn-backup-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ settings, records }, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, `meu-ponto-backup-${dateKey(new Date())}.json`);
+        showToast('Backup baixado!');
+      });
+
+      document.getElementById('input-restore-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed.records && typeof parsed.records === 'object') {
+              records = Object.assign({}, records, parsed.records);
+              saveRecords();
+            }
+            if (parsed.settings && typeof parsed.settings === 'object') {
+              settings = Object.assign({}, settings, parsed.settings);
+              saveSettings();
+            }
+            renderAll();
+            renderSettings();
+            showToast('Backup restaurado!');
+          } catch {
+            showToast('Arquivo de backup inválido.', 'err');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-prune-old').addEventListener('click', () => {
+        const now = new Date();
+        const curPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-`;
+        const oldKeys = Object.keys(records).filter((k) => !k.startsWith(curPrefix));
+        if (!oldKeys.length) {
+          showToast('Não há registros de meses anteriores.', 'warn');
+          return;
+        }
+        oldKeys.forEach((k) => delete records[k]);
+        saveRecords();
+        renderAll();
+        showToast(`${oldKeys.length} registro(s) antigo(s) removido(s).`);
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        openModal('Apagar todos os registros?', `
+          <p class="text-xs text-[var(--muted-foreground)]">Isso remove todos os dias salvos neste navegador. Se quiser guardar, exporte o Excel ou o backup antes.</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="clr-cancel" class="px-3 py-2 rounded-lg border border-[var(--border)] text-xs font-medium cursor-pointer">Cancelar</button>
+            <button type="button" id="clr-ok" class="px-4 py-2 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer">Apagar tudo</button>
+          </div>
+        `);
+        document.getElementById('clr-cancel').addEventListener('click', closeModal);
+        document.getElementById('clr-ok').addEventListener('click', () => {
+          records = {};
+          saveRecords();
+          closeModal();
+          renderAll();
+          showToast('Todos os registros foram apagados.');
+        });
+      });
+
+      // Sample Demo Data Button (optional, user-triggered)
+      document.getElementById('btn-load-demo').addEventListener('click', () => {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const workPlace = settings.workAddress
+          ? `${settings.workLabel || 'Trabalho'} — ${settings.workAddress}`
+          : 'Escritório — Av. Paulista, 1000 • Bela Vista, São Paulo - SP';
+        const limit = Math.min(now.getDate(), 18);
+        let added = 0;
+        for (let d = 1; d <= limit; d++) {
+          const dt = new Date(y, m, d);
+          const dow = dt.getDay();
+          if (dow === 0 || dow === 6) continue;
+          const dk = dateKey(dt);
+          if (d === 4) {
+            records[dk] = { date: dk, status: 'falta', checkIn: '', checkOut: '', location: '', source: 'Manual', note: 'Esqueci / imprevisto pessoal' };
+          } else if (d === 10) {
+            records[dk] = { date: dk, status: 'atestado', checkIn: '', checkOut: '', location: '', source: 'Manual', note: 'Consulta médica (atestado)' };
+          } else {
+            const minIn = pad(Math.floor(Math.random() * 14));
+            records[dk] = { date: dk, status: 'presente', checkIn: `08:${minIn}`, checkOut: d < now.getDate() ? '17:05' : '', location: workPlace, source: 'GPS', note: '' };
+          }
+          added++;
+        }
+        saveRecords();
+        calYear = y; calMonth = m;
+        histYear = y; histMonth = m;
+        renderAll();
+        showToast(`${added} dias de exemplo carregados para teste!`);
+      });
+
+      // ---------- PURE-JS REAL .XLSX BUILDER (NO EXTERNAL LIBS) ----------
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipStore(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach((f) => {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = enc.encode(f.content);
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const lh = new DataView(new ArrayBuffer(30));
+          lh.setUint32(0, 0x04034b50, true);
+          lh.setUint16(4, 20, true);
+          lh.setUint16(6, 0x0800, true); // UTF-8
+          lh.setUint16(8, 0, true);      // STORE
+          lh.setUint16(10, 0, true);
+          lh.setUint16(12, 0x5421, true);
+          lh.setUint32(14, crc, true);
+          lh.setUint32(18, size, true);
+          lh.setUint32(22, size, true);
+          lh.setUint16(26, nameBytes.length, true);
+          lh.setUint16(28, 0, true);
+          localParts.push(new Uint8Array(lh.buffer), nameBytes, dataBytes);
+
+          const ch = new DataView(new ArrayBuffer(46));
+          ch.setUint32(0, 0x02014b50, true);
+          ch.setUint16(4, 20, true);
+          ch.setUint16(6, 20, true);
+          ch.setUint16(8, 0x0800, true);
+          ch.setUint16(10, 0, true);
+          ch.setUint16(12, 0, true);
+          ch.setUint16(14, 0x5421, true);
+          ch.setUint32(16, crc, true);
+          ch.setUint32(20, size, true);
+          ch.setUint32(24, size, true);
+          ch.setUint16(28, nameBytes.length, true);
+          ch.setUint16(30, 0, true);
+          ch.setUint16(32, 0, true);
+          ch.setUint16(34, 0, true);
+          ch.setUint16(36, 0, true);
+          ch.setUint32(38, 0, true);
+          ch.setUint32(42, offset, true);
+          centralParts.push(new Uint8Array(ch.buffer), nameBytes);
+
+          offset += 30 + nameBytes.length + size;
+        });
+
+        let centralSize = 0;
+        centralParts.forEach((p) => { centralSize += p.length; });
+
+        const end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true);
+        end.setUint16(4, 0, true);
+        end.setUint16(6, 0, true);
+        end.setUint16(8, files.length, true);
+        end.setUint16(10, files.length, true);
+        end.setUint32(12, centralSize, true);
+        end.setUint32(16, offset, true);
+        end.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(end.buffer)], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+      }
+
+      function colLetter(idx) {
+        let s = '';
+        let n = idx + 1;
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          s = String.fromCharCode(65 + r) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function createMonthlyXlsxBlob(y, m) {
+        const list = getMonthRecords(y, m);
+        const stats = computeStats(list);
+        const title = `Relatório de Presença — ${monthTitle(y, m)}${settings.name ? ` (${settings.name})` : ''}`;
+
+        const rows = [
+          [{ v: title, s: 1 }],
+          [{ v: `Resumo: ${stats.present} presença(s) | ${stats.absent} falta(s) | ${stats.justified} folga(s)/atestado(s)`, s: 0 }],
+          [],
+          ['Data', 'Dia da Semana', 'Status', 'Entrada', 'Saída', 'Local', 'Origem', 'Observação'].map((h) => ({ v: h, s: 2 }))
+        ];
+
+        list.forEach((r) => {
+          const d = parseDateKey(r.date);
+          rows.push([
+            { v: formatDateBR(r.date), s: 0 },
+            { v: WEEKDAYS_FULL[d.getDay()], s: 0 },
+            { v: (STATUS_META[r.status] || {}).label || r.status, s: 0 },
+            { v: r.checkIn || '', s: 0 },
+            { v: r.checkOut || '', s: 0 },
+            { v: r.location || '', s: 0 },
+            { v: r.source || '', s: 0 },
+            { v: r.note || '', s: 0 }
+          ]);
+        });
+
+        rows.push([]);
+        rows.push([
+          { v: 'TOTAL', s: 2 },
+          { v: `${list.length} registro(s)`, s: 2 },
+          { v: `${stats.present} pres. / ${stats.absent} falta(s)`, s: 2 },
+          { v: '', s: 2 },
+          { v: '', s: 2 },
+          { v: `${stats.justified} folga(s)/atest.`, s: 2 },
+          { v: '', s: 2 },
+          { v: '', s: 2 }
+        ]);
+
+        const sheetRowsXml = rows.map((row, rIdx) => {
+          if (!row.length) return `<row r="${rIdx + 1}"/>`;
+          const cells = row.map((c, cIdx) => {
+            const ref = `${colLetter(cIdx)}${rIdx + 1}`;
+            return `<c r="${ref}" t="inlineStr" s="${c.s || 0}"><is><t xml:space="preserve">${escapeXml(c.v)}</t></is></c>`;
+          }).join('');
+          return `<row r="${rIdx + 1}">${cells}</row>`;
+        }).join('');
+
+        const files = [
+          {
+            name: '[Content_Types].xml',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`
+          },
+          {
+            name: '_rels/.rels',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+          },
+          {
+            name: 'xl/workbook.xml',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Presença" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`
+          },
+          {
+            name: 'xl/_rels/workbook.xml.rels',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+          },
+          {
+            name: 'xl/styles.xml',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="13"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill>
+  </fills>
+  <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0"/>
+    <xf numFmtId="0" fontId="2" fillId="2" borderId="0" applyFont="1" applyFill="1"/>
+  </cellXfs>
+</styleSheet>`
+          },
+          {
+            name: 'xl/worksheets/sheet1.xml',
+            content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="14" customWidth="1"/>
+    <col min="2" max="2" width="16" customWidth="1"/>
+    <col min="3" max="3" width="15" customWidth="1"/>
+    <col min="4" max="5" width="10" customWidth="1"/>
+    <col min="6" max="6" width="44" customWidth="1"/>
+    <col min="7" max="7" width="10" customWidth="1"/>
+    <col min="8" max="8" width="28" customWidth="1"/>
+  </cols>
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`
+          }
+        ];
+
+        return buildZipStore(files);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function buildWhatsAppText(y, m) {
+        const list = getMonthRecords(y, m);
+        const stats = computeStats(list);
+        const header = `📋 *Meu Ponto — ${monthTitle(y, m)}*${settings.name ? ` (${settings.name})` : ''}`;
+        const summary = `✅ Presenças: ${stats.present}\n❌ Faltas: ${stats.absent}\n📝 Folga/Atestado: ${stats.justified}`;
+        const lines = list.map((r) => {
+          const icon = r.status === 'presente' ? '✅' : r.status === 'falta' ? '❌' : '📝';
+          const info = r.status === 'presente'
+            ? `${r.checkIn || ''}${r.checkOut ? `–${r.checkOut}` : ''} | ${r.location || 'Local não informado'}`
+            : `${(STATUS_META[r.status] || {}).label}${r.note ? ` (${r.note})` : ''}`;
+          return `${icon} ${formatDateBR(r.date)}: ${info}`;
+        });
+        return [header, '', summary, '', ...lines].join('\n');
+      }
+
+      document.getElementById('btn-export-xlsx').addEventListener('click', () => {
+        const list = getMonthRecords(histYear, histMonth);
+        if (!list.length) {
+          showToast('Não há registros neste mês para exportar.', 'warn');
+          return;
+        }
+        const blob = createMonthlyXlsxBlob(histYear, histMonth);
+        const fname = `meu-ponto-${histYear}-${pad(histMonth + 1)}.xlsx`;
+        downloadBlob(blob, fname);
+        showToast(`Planilha ${fname} baixada!`);
+      });
+
+      document.getElementById('btn-export-pdf').addEventListener('click', () => {
+        const list = getMonthRecords(histYear, histMonth);
+        if (!list.length) {
+          showToast('Não há registros neste mês para gerar PDF.', 'warn');
+          return;
+        }
+        const stats = computeStats(list);
+        const report = document.getElementById('print-report');
+        report.innerHTML = `
+          <div style="font-family: Arial, sans-serif; color: #111;">
+            <h1 style="margin: 0 0 4px 0; font-size: 20px;">Meu Ponto — Relatório Mensal</h1>
+            <p style="margin: 0 0 12px 0; font-size: 13px; color: #444;">
+              ${escapeHtml(monthTitle(histYear, histMonth))}${settings.name ? ` • ${escapeHtml(settings.name)}` : ''}
+            </p>
+            <div style="display: flex; gap: 16px; margin-bottom: 14px; font-size: 13px;">
+              <div><strong>Presenças:</strong> ${stats.present}</div>
+              <div><strong>Faltas:</strong> ${stats.absent}</div>
+              <div><strong>Folga / Atestado:</strong> ${stats.justified}</div>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+              <thead>
+                <tr style="background: #f0f2f5;">
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Data</th>
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Dia</th>
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Status</th>
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Horário</th>
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Local / Observação</th>
+                  <th style="border: 1px solid #ccc; padding: 6px; text-align: left;">Origem</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((r) => {
+                  const d = parseDateKey(r.date);
+                  return `
+                    <tr>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${formatDateBR(r.date)}</td>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${WEEKDAYS_SHORT[d.getDay()]}</td>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${escapeHtml((STATUS_META[r.status] || {}).label || r.status)}</td>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${r.checkIn ? `${escapeHtml(r.checkIn)}${r.checkOut ? `–${escapeHtml(r.checkOut)}` : ''}` : '—'}</td>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${escapeHtml(r.location || r.note || '—')}${r.location && r.note ? ` — ${escapeHtml(r.note)}` : ''}</td>
+                      <td style="border: 1px solid #ccc; padding: 6px;">${escapeHtml(r.source || '')}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+            <p style="margin-top: 14px; font-size: 11px; color: #666;">
+              Gerado em ${formatDateBR(dateKey(new Date()))} pelo app Meu Ponto (controle pessoal).
+            </p>
+          </div>
+        `;
+        try {
+          window.print();
+        } catch {
+          showToast('Use Ctrl+P (ou Imprimir) para salvar em PDF.', 'warn');
+        }
+      });
+
+      document.getElementById('btn-share-whatsapp').addEventListener('click', async () => {
+        const list = getMonthRecords(histYear, histMonth);
+        if (!list.length) {
+          showToast('Não há registros neste mês para compartilhar.', 'warn');
+          return;
+        }
+        const text = buildWhatsAppText(histYear, histMonth);
+        const blob = createMonthlyXlsxBlob(histYear, histMonth);
+        const fname = `meu-ponto-${histYear}-${pad(histMonth + 1)}.xlsx`;
+
+        // On mobile browsers supporting Web Share with files, share straight to WhatsApp group
+        if (navigator.canShare && typeof File !== 'undefined') {
+          try {
+            const file = new File([blob], fname, { type: blob.type });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: `Meu Ponto — ${monthTitle(histYear, histMonth)}`, text, files: [file] });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        // Desktop fallback: download .xlsx + open WhatsApp modal with ready text
+        downloadBlob(blob, fname);
+        openModal('Enviar no grupo do WhatsApp', `
+          <p class="text-xs text-[var(--muted-foreground)]">O arquivo <strong>${escapeHtml(fname)}</strong> foi baixado. Copie o resumo abaixo ou abra o WhatsApp para enviar no grupo junto com a planilha:</p>
+          <textarea id="wa-preview" readonly class="w-full h-40 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)]">${escapeHtml(text)}</textarea>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" id="wa-copy" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer">Copiar texto</button>
+            <a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Abrir WhatsApp</a>
+          </div>
+        `);
+        document.getElementById('wa-copy').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Resumo copiado para colar no grupo!');
+          } catch {
+            document.getElementById('wa-preview').select();
+            document.execCommand('copy');
+            showToast('Resumo copiado!');
+          }
+        });
+      });
+
+      // Init
+      renderAll();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
