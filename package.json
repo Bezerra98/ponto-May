@@ -1,0 +1,16 @@
+{
+  "name": "meu-ponto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meu Ponto - Controle Pessoal de Presença",
+  "scripts": {
+    "build": "echo Build concluido"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
